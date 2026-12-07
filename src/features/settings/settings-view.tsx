@@ -28,7 +28,7 @@ export function SettingsView() {
     <>
       <PageHeader title="Settings" description="Settings for your whole organisation. They apply to every team member." />
       {settings.isPending ? (
-        <div className="grid gap-4" aria-busy="true" aria-label="Loading settings">
+        <div className="grid gap-4" aria-busy="true" role="status" aria-label="Loading settings">
           <Skeleton className="h-36 w-full" />
           <Skeleton className="h-56 w-full" />
         </div>

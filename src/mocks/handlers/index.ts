@@ -2,6 +2,7 @@ import type { MockOptions } from "../http";
 import { authHandlers } from "./auth";
 import { budgetHandlers } from "./budget";
 import { keyHandlers } from "./keys";
+import { opsHandlers } from "./ops";
 import { policyHandlers } from "./policy";
 import { settingsHandlers } from "./settings";
 import { teamHandlers } from "./team";
@@ -20,5 +21,6 @@ export function createHandlers(opts: MockOptions) {
     ...webhookHandlers(opts),
     ...teamHandlers(opts),
     ...settingsHandlers(opts),
+    ...opsHandlers(opts),
   ];
 }

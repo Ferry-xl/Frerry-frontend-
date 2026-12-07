@@ -288,3 +288,50 @@ export function buildActivity(now: number): import("@/lib/api/types").ActivityEv
     createdAt: new Date(now - age).toISOString(),
   }));
 }
+
+const sponsorRand = seededRandom(99);
+export const SPONSOR_KEYS = Array.from({ length: 4 }, () => accountFrom(sponsorRand));
+
+export function buildSponsors(now: number): import("@/lib/api/types").SponsorAccount[] {
+  const xlm = (n: number) => (BigInt(Math.round(n * 100)) * 100_000n).toString();
+  return [
+    { id: "spn_1", label: "Sponsor 1", balance: xlm(18_420.5), inFlight: 3, txLast24h: 21_304, minutesAgo: 0, status: "active" as const, pausedReason: null },
+    { id: "spn_2", label: "Sponsor 2", balance: xlm(16_980.25), inFlight: 2, txLast24h: 20_877, minutesAgo: 0, status: "active" as const, pausedReason: null },
+    { id: "spn_3", label: "Sponsor 3", balance: xlm(612.75), inFlight: 1, txLast24h: 19_552, minutesAgo: 1, status: "active" as const, pausedReason: null },
+    {
+      id: "spn_4",
+      label: "Sponsor 4",
+      balance: xlm(9_870),
+      inFlight: 0,
+      txLast24h: 0,
+      minutesAgo: 3 * 24 * 60,
+      status: "paused" as const,
+      pausedReason: "Sequence number drift after node upgrade; investigating.",
+    },
+  ].map(({ minutesAgo, ...s }, i) => ({
+    ...s,
+    publicKey: SPONSOR_KEYS[i],
+    minBalance: xlm(1_000),
+    lastUsedAt: new Date(now - minutesAgo * 60_000 - 4_000).toISOString(),
+  }));
+}
+
+export function buildAudit(now: number): import("@/lib/api/types").AuditEvent[] {
+  const jo = { name: "Jo Operator", email: "ops@relay.test" };
+  const rows: [number, import("@/lib/api/types").AuditType, string, { id: string; name: string } | null, string | null, string][] = [
+    [3 * DAY, "sponsor", "sponsor.paused", null, "Sponsor 4", "Sequence number drift after node upgrade; investigating."],
+    [6 * DAY, "tenant", "tenant.suspended", { id: "ten_initech", name: "Initech Labs" }, null, "Unpaid invoice INV-2026-118. Reactivate once payment clears."],
+    [15 * DAY, "budget", "budget.adjusted", { id: "ten_umbrella", name: "Umbrella Games" }, "+250 XLM", "Goodwill credit for the 2 Dec submission outage."],
+    [30 * DAY, "budget", "budget.adjusted", { id: "ten_globex", name: "Globex Pay" }, "-120 XLM", "Reverse duplicate credit from ticket 4471."],
+  ];
+  return rows.map(([age, type, action, tenant, target, reason], i) => ({
+    id: `aud_seed_${i}`,
+    type,
+    action,
+    actor: jo,
+    tenant,
+    target,
+    reason,
+    createdAt: new Date(now - age).toISOString(),
+  }));
+}

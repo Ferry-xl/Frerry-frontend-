@@ -32,6 +32,8 @@ To try accepting an invitation without creating one, open http://localhost:3000/
 | viewer@acme.test | Tenant viewer        | Off        |
 | ops@relay.test   | Operator (no tenant) | Off        |
 
+Other tenants, for the operator console, each with one owner: `kim@globex.test` (Globex Pay), `pat@umbrella.test` (Umbrella Games, low budget) and `lee@initech.test` (Initech Labs, suspended).
+
 ## Scripts
 
 | Command          | What it does                                           |
@@ -150,3 +152,30 @@ Assumptions to confirm with the backend:
 - Alert emails go to every owner and developer.
 
 Tests: unit tests for the invite and account schemas and activity sentences; strict mock tests for team permissions, the self and last-owner rules, ending sessions on removal, tokens never listed, single-use and replaced links, accepting without a session (CSRF still required), and settings validation and logging; component tests for the team page (invite with the one-time link, server field errors, role change, removal, resend and cancel, read-only mode), accepting an invitation, settings (save, header refresh, validation, read-only mode) and the activity log (filter, paging, empty state); Playwright tests for inviting, accepting in a separate browser, single-use links and removal signing the member out, developers refused by the API, a settings change appearing in the activity log, and axe and no-horizontal-scroll checks on every new page.
+
+## Phase (e): operator console
+
+Done:
+
+- **Console** (`/ops`): active and suspended tenants, fee bumps sponsored in the last 24 hours, total sponsor account balance, and a "Needs attention" list of active tenants under their low-budget alert and sponsor accounts under their minimum.
+- **Tenants** (`/ops/tenants`): search by name or ID, filter by status, budget with a low marker, monthly transactions, success rate and member count.
+- **Tenant detail** (`/ops/tenants/[id]`): budget, monthly spend, transactions and success rate; members with role and two-factor status; budget history with the balance after each entry; and a link to the operator actions on that tenant.
+- **Budget adjustments**: credit or debit in XLM with a required reason (10 to 500 characters). A review step shows the balance before and after. Each reviewed adjustment gets an `Idempotency-Key`, and a retry after a failure sends the same key, so the adjustment is applied once. Debits cannot take a balance below zero. The tenant sees the entry in their budget history and activity log, with "Relay" as the actor, never the operator's name.
+- **Suspend and reactivate**: both need a reason. A suspended tenant's team can still sign in, see their data and top up, and their overview says the account is suspended.
+- **Sponsor accounts** (`/ops/sponsors`): Relay's fee-paying accounts with address and explorer link, balance against a minimum, fee bumps in flight, volume in the last 24 hours and last use. Pausing or resuming needs a reason, and the last active account cannot be paused. Secret keys never reach the dashboard: accounts are funded by sending XLM to the address.
+- **Audit log** (`/ops/audit`): every operator action with time, operator, action, tenant and reason. It can be filtered by type and by tenant (`?tenant=` from the tenant page), and it has no edit or delete.
+- Shared fixes: the `Table` component takes an optional `scrollLabel`, which makes the table's scroll container a labelled, focusable region for tables with no links or buttons, so keyboard users can scroll them on small screens. Loading placeholders now use `role="status"`, because an `aria-label` on a plain `div` is not allowed.
+
+Endpoints used (mocked): `GET /ops/summary`, `GET /ops/tenants?q&status&cursor`, `GET /ops/tenants/:id`, `GET /ops/tenants/:id/ledger?cursor`, `POST /ops/tenants/:id/adjustments {amount, reason}` with `Idempotency-Key`, `POST /ops/tenants/:id/suspend {reason}`, `POST /ops/tenants/:id/reactivate {reason}`, `GET /ops/sponsors`, `POST /ops/sponsors/:id/pause {reason}`, `POST /ops/sponsors/:id/resume {reason}`, `GET /ops/audit?type&tenantId&cursor`.
+
+Assumptions to confirm with the backend:
+
+- Every `/ops/*` endpoint checks for operator staff, and tenant roles never count, including owner. The UI gate (proxy 404 and server layout) is defence in depth.
+- Adjustments are idempotent per operator, tenant and key: the same key with the same body replays the first response, and with a different body returns 422. A missing key returns 400.
+- Adjustments are capped at 1,000,000 XLM each and cannot take a balance below zero.
+- Suspension stops sponsorship only. Members keep read access and can still top up.
+- Pausing a sponsor account lets in-flight fee bumps settle. At least one account must stay active.
+- Audit entries are append-only and record who acted, and tenant activity shows "Relay" instead of the operator.
+- Not built, and worth deciding: requiring a fresh TOTP code (step-up) before adjustments and suspensions, and a second operator's approval above a set amount.
+
+Tests: strict mock tests for operator-only access (including tenant owners), the summary, tenant search, adjustments (ledger, tenant activity and audit written; replay; key mismatch; missing key; below-zero debits; bad amounts and reasons), suspend and reactivate (including the tenant's session), sponsor secrets never returned, the last-active-sponsor rule, and audit filters; component tests for the console, tenant search, reviewing and applying a credit, retrying with the same idempotency key after a failure, adjustment validation, suspension, the tenant not-found state, pausing a sponsor and the last-account error, and audit filters including the tenant filter from the URL; Playwright tests for crediting a tenant and checking it from the tenant's side and in the audit log, suspending and reactivating with the tenant's banner, tenant owners blocked from the console and its API, and axe and no-horizontal-scroll checks on every operator page in both layouts.

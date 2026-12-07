@@ -108,7 +108,7 @@ function MembersSection({ isOwner, selfId }: { isOwner: boolean; selfId: string 
         Members
       </h2>
       {members.isPending ? (
-        <div className="grid gap-2" aria-busy="true" aria-label="Loading members">
+        <div className="grid gap-2" aria-busy="true" role="status" aria-label="Loading members">
           {Array.from({ length: 3 }, (_, i) => (
             <Skeleton key={i} className="h-12 w-full" />
           ))}
@@ -117,7 +117,7 @@ function MembersSection({ isOwner, selfId }: { isOwner: boolean; selfId: string 
         <ErrorState error={members.error} onRetry={() => members.refetch()} title="Could not load the team" />
       ) : (
         <div className="overflow-x-auto rounded-lg border">
-          <Table>
+          <Table scrollLabel={isOwner ? undefined : "Members"}>
             <TableCaption className="sr-only">Team members</TableCaption>
             <TableHeader>
               <TableRow>

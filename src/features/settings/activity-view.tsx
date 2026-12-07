@@ -39,7 +39,7 @@ export function ActivityView() {
       </div>
 
       {activity.isPending ? (
-        <div className="grid gap-2" aria-busy="true" aria-label="Loading activity">
+        <div className="grid gap-2" aria-busy="true" role="status" aria-label="Loading activity">
           {Array.from({ length: 5 }, (_, i) => (
             <Skeleton key={i} className="h-10 w-full" />
           ))}
@@ -53,14 +53,8 @@ export function ActivityView() {
         />
       ) : (
         <div className="grid gap-3">
-          {/* This wrapper scrolls instead of the Table's own container, and is focusable so keyboard users can scroll it: the rows have no controls. */}
-          <div
-            className="focus-visible:ring-ring/50 overflow-x-auto rounded-lg border outline-none focus-visible:ring-3 [&_[data-slot=table-container]]:overflow-visible"
-            tabIndex={0}
-            role="region"
-            aria-label="Activity log"
-          >
-            <Table>
+          <div className="rounded-lg border">
+            <Table scrollLabel="Activity log">
               <TableCaption className="sr-only">Account activity, newest first</TableCaption>
               <TableHeader>
                 <TableRow>

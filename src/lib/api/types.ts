@@ -329,3 +329,94 @@ export interface ActivityEvent {
   detail: string | null;
   createdAt: string;
 }
+
+// Operator console
+
+export interface OpsTenant {
+  id: string;
+  name: string;
+  status: TenantStatus;
+  /** Stroops. */
+  balance: string;
+  lowBalanceThreshold: string;
+  txCountMonth: number;
+  successRate: number;
+  memberCount: number;
+  createdAt: string;
+  /** Set while suspended. */
+  suspendedReason: string | null;
+}
+
+export interface OpsTenantDetail extends OpsTenant {
+  /** Stroops spent this calendar month (UTC). */
+  spendMonth: string;
+  depositMemo: string;
+  members: TeamMember[];
+}
+
+export interface OpsTenantFilters {
+  /** Matches name or id. */
+  q?: string;
+  status?: TenantStatus;
+}
+
+export interface BudgetAdjustmentRequest {
+  /** Signed stroops: positive credits the budget, negative debits it. */
+  amount: string;
+  /** Shown to the tenant in their budget history and kept in the audit log. */
+  reason: string;
+}
+
+export interface BudgetAdjustmentResult {
+  entry: LedgerEntry;
+  /** Stroops after the adjustment. */
+  balance: string;
+}
+
+export type SponsorStatus = "active" | "paused";
+
+/** One of Relay's own fee-paying Stellar accounts. Secret keys never leave the backend's key store. */
+export interface SponsorAccount {
+  id: string;
+  label: string;
+  publicKey: string;
+  status: SponsorStatus;
+  /** Stroops. */
+  balance: string;
+  /** Alert below this many stroops. */
+  minBalance: string;
+  /** Fee bumps submitted but not yet final. */
+  inFlight: number;
+  txLast24h: number;
+  lastUsedAt: string | null;
+  pausedReason: string | null;
+}
+
+export interface OpsSummary {
+  tenants: { active: number; suspended: number };
+  /** Active tenants whose budget is under their own alert amount. */
+  lowBudgetTenants: { id: string; name: string; balance: string; lowBalanceThreshold: string }[];
+  sponsors: { active: number; paused: number; totalBalance: string };
+  lowSponsors: { id: string; label: string; balance: string; minBalance: string }[];
+  txLast24h: number;
+}
+
+export type AuditType = "budget" | "tenant" | "sponsor";
+
+export interface AuditEvent {
+  id: string;
+  type: AuditType;
+  /** Dotted code, e.g. "budget.adjusted". */
+  action: string;
+  actor: { name: string; email: string };
+  tenant: { id: string; name: string } | null;
+  /** What the action applied to, e.g. a sponsor account label or a signed amount. */
+  target: string | null;
+  reason: string;
+  createdAt: string;
+}
+
+export interface AuditFilters {
+  type?: AuditType;
+  tenantId?: string;
+}

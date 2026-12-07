@@ -53,7 +53,7 @@ export function TransactionDetailView({ id }: { id: string }) {
       </Button>
 
       {query.isPending ? (
-        <div className="grid gap-4" aria-busy="true" aria-label="Loading transaction">
+        <div className="grid gap-4" aria-busy="true" role="status" aria-label="Loading transaction">
           <Skeleton className="h-8 w-64" />
           <Skeleton className="h-80 w-full" />
         </div>

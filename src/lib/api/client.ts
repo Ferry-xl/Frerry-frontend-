@@ -48,12 +48,15 @@ export interface ApiRequestInit {
   body?: unknown;
   query?: Record<string, string | number | undefined>;
   signal?: AbortSignal;
+  /** Only headers the /api proxy forwards are useful, e.g. Idempotency-Key. */
+  headers?: Record<string, string>;
 }
 
 /** Browser-side API call through the same-origin /api proxy. */
 export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
   const method = (init.method ?? "GET").toUpperCase();
-  const headers = new Headers({ Accept: "application/json" });
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
   if (init.body !== undefined) headers.set("Content-Type", "application/json");
   if (!SAFE_METHODS.has(method)) headers.set(CSRF_HEADER, await ensureCsrfToken());
 

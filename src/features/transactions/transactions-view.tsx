@@ -45,7 +45,7 @@ export function TransactionsView() {
           Results
         </h2>
         {query.isPending ? (
-          <div className="grid gap-2" aria-busy="true" aria-label="Loading transactions">
+          <div className="grid gap-2" aria-busy="true" role="status" aria-label="Loading transactions">
             {Array.from({ length: 6 }, (_, i) => (
               <Skeleton key={i} className="h-10 w-full" />
             ))}

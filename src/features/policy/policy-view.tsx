@@ -45,7 +45,7 @@ export function PolicyView() {
     <>
       <PageHeader title="Policy" description="Control which transactions Relay sponsors for your app, and how much it may spend." />
       {policy.isPending ? (
-        <div className="grid gap-4" aria-busy="true" aria-label="Loading policy">
+        <div className="grid gap-4" aria-busy="true" role="status" aria-label="Loading policy">
           <Skeleton className="h-48 w-full" />
           <Skeleton className="h-32 w-full" />
         </div>

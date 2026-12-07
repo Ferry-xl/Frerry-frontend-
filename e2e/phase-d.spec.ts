@@ -50,7 +50,9 @@ test.describe("team", () => {
     await page.getByRole("button", { name: "Remove member" }).click();
     await expect(page.getByText(name, { exact: true })).toBeHidden();
 
-    await invitee.goto("/transactions");
+    // The cookie still exists, so the page starts streaming before the layout finds no session and
+    // redirects. Playwright can report that replaced navigation as aborted; the redirect is what matters.
+    await invitee.goto("/transactions").catch(() => undefined);
     await expect(invitee).toHaveURL(/\/login/);
     await guest.close();
   });

@@ -8,6 +8,8 @@ const CATEGORY: Record<string, ActivityCategory> = {
   policy: "policy",
   webhook: "webhooks",
   deposit: "budget",
+  budget: "budget",
+  tenant: "settings",
   settings: "settings",
   totp: "security",
 };

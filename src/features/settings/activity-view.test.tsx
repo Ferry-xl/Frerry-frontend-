@@ -25,6 +25,8 @@ describe("describeActivity", () => {
       "Changed the role of a@b.test (viewer → developer)",
     );
     expect(describeActivity(event({ action: "policy.updated", target: "Version 4" }))).toBe("Updated the policy to version 4");
+    expect(describeActivity(event({ action: "budget.adjusted", target: "+250 XLM", detail: "Goodwill" }))).toBe("Adjusted the budget by +250 XLM: Goodwill");
+    expect(describeActivity(event({ action: "tenant.suspended", detail: "Unpaid invoice" }))).toBe("Suspended this account: Unpaid invoice");
   });
 
   it("falls back to the raw code for unknown actions", () => {

@@ -91,7 +91,7 @@ export function KeysView() {
       )}
 
       {keys.isPending ? (
-        <div className="grid gap-2" aria-busy="true" aria-label="Loading keys">
+        <div className="grid gap-2" aria-busy="true" role="status" aria-label="Loading keys">
           {Array.from({ length: 3 }, (_, i) => (
             <Skeleton key={i} className="h-12 w-full" />
           ))}

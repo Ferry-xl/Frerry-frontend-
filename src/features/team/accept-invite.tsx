@@ -18,7 +18,7 @@ import { acceptInviteSchema, MIN_PASSWORD_LENGTH, roleLabel, type AcceptInviteVa
 export function AcceptInvite({ token }: { token: string }) {
   const preview = useInvitePreview(token);
 
-  if (preview.isPending) return <Skeleton className="h-72 w-full" aria-label="Loading invitation" />;
+  if (preview.isPending) return <Skeleton className="h-72 w-full" role="status" aria-label="Loading invitation" />;
   if (preview.isError) {
     const message = preview.error instanceof ApiError ? preview.error.message : "Could not load this invitation. Please try again.";
     return (
